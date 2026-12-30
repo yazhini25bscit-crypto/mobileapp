@@ -185,7 +185,7 @@ class _SearchSchemesScreenState extends State<SearchSchemesScreen> {
                   ),
                   sliver: SliverList.separated(
                     itemCount: results.length,
-                    separatorBuilder: (_, __) =>
+                    separatorBuilder: (_, _) =>
                         const SizedBox(height: AppSpacing.md),
                     itemBuilder: (context, index) {
                       final scheme = results[index];

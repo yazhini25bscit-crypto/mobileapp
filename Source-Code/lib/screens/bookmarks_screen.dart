@@ -180,7 +180,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                   ),
                   sliver: SliverList.separated(
                     itemCount: resolvedItems.length,
-                    separatorBuilder: (_, __) =>
+                    separatorBuilder: (_, _) =>
                         const SizedBox(height: AppSpacing.md),
                     itemBuilder: (context, index) {
                       final item = resolvedItems[index];
