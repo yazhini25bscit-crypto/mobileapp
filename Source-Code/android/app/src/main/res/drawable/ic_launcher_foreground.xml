@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- White Bookmark Ribbon Body (centered within 66dp safe zone: 21..87) -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M34,26C31.8,26 30,27.8 30,30V80.5C30,82.1 31.8,83 33.1,82L54,67.2L74.9,82C76.2,83 78,82.1 78,80.5V30C78,27.8 76.2,26 74,26H34Z" />
+    <!-- Civic Government Building Roof Pediment inside Bookmark (Blue) -->
+    <path
+        android:fillColor="#FF1565C0"
+        android:pathData="M54,33L39,41H69L54,33Z" />
+    <!-- Government Pillars (Blue) -->
+    <path
+        android:fillColor="#FF1565C0"
+        android:pathData="M42,43H45.5V54H42ZM52.25,43H55.75V54H52.25ZM62.5,43H66V54H62.5Z" />
+    <!-- Government Base Plinth (Blue) -->
+    <path
+        android:fillColor="#FF0D47A1"
+        android:pathData="M39,55.5H69V58.5H39Z" />
+    <!-- Emerald Green Verified Badge Accent on Bookmark Corner -->
+    <path
+        android:fillColor="#FF10B981"
+        android:pathData="M71,24A10,10 0,1 1,51 24,10 10,0 0,1 71,24Z"
+        android:translateX="12"
+        android:translateY="6" />
+    <!-- White Checkmark inside Green Badge -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M68.5,30L72,33.5L78.5,27"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="2.4" />
+</vector>
