@@ -1,9 +1,12 @@
-/// Helpers for normalizing and tokenizing citizen search queries.
+/// Helpers for normalizing and tokenizing citizen search queries across English and Tamil.
 abstract final class SearchUtils {
+  static final RegExp _nonWordRegex =
+      RegExp(r'[^\p{L}\p{M}\p{N}\s]', unicode: true);
+
   static String normalize(String input) {
     return input
         .toLowerCase()
-        .replaceAll(RegExp(r'[^a-z0-9\s]'), ' ')
+        .replaceAll(_nonWordRegex, ' ')
         .replaceAll(RegExp(r'\s+'), ' ')
         .trim();
   }
