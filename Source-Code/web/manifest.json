@@ -1,11 +1,11 @@
 {
-    "name": "savevia",
-    "short_name": "savevia",
+    "name": "Savevia",
+    "short_name": "Savevia",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#1B365D",
+    "theme_color": "#1B365D",
+    "description": "Savevia — Focused digital guide to government scheme bookmarks, requirements, citizen examples, and next-step checklists.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
