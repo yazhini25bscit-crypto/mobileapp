@@ -185,6 +185,8 @@ const List<Scheme> educationSchemes = [
     officialPortalLabel: 'TN Social Welfare Portal (tnsocialwelfare.tn.gov.in)',
     officialUrl: 'https://www.tnsocialwelfare.tn.gov.in/',
     verifiedDate: '18 Dec 2026',
+    processingWindow: '30–45 days post college verification',
+    deadlineNote: 'Open each academic semester via college nodal office',
     minAge: 17,
     maxAge: 26,
     eligibleStates: ['Tamil Nadu'],

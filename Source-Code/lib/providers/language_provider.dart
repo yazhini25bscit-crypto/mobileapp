@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../services/storage_service.dart';
-import '../l10n/app_strings.dart';
+import '../core/l10n/app_strings.dart';
 
 /// Persists and notifies listeners on Tamil / English language changes.
 class LanguageProvider extends ChangeNotifier {
