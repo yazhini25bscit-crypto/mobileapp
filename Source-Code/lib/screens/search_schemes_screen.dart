@@ -5,25 +5,28 @@ import '../core/utils/formatters.dart';
 import '../models/scheme.dart';
 import '../providers/bookmark_provider.dart';
 import '../providers/checklist_provider.dart';
+import '../providers/language_provider.dart';
 import '../providers/search_filter_provider.dart';
 import '../widgets/category_filter_chips.dart';
 import '../widgets/empty_state_view.dart';
 import '../widgets/savevia_header.dart';
 import '../widgets/scheme_card.dart';
 
-/// Searchable scheme catalog with category, channel, and keyword filtering.
+/// Searchable scheme catalog by scheme name, category, department, and keywords.
 class SearchSchemesScreen extends StatefulWidget {
   const SearchSchemesScreen({
     super.key,
     required this.searchProvider,
     required this.bookmarkProvider,
     required this.checklistProvider,
+    required this.languageProvider,
     required this.onOpenScheme,
   });
 
   final SearchFilterProvider searchProvider;
   final BookmarkProvider bookmarkProvider;
   final ChecklistProvider checklistProvider;
+  final LanguageProvider languageProvider;
   final ValueChanged<Scheme> onOpenScheme;
 
   @override
@@ -64,8 +67,11 @@ class _SearchSchemesScreenState extends State<SearchSchemesScreen> {
           widget.searchProvider,
           widget.bookmarkProvider,
           widget.checklistProvider,
+          widget.languageProvider,
         ]),
         builder: (context, _) {
+          final isTamil = widget.languageProvider.isTamil;
+          final strings = widget.languageProvider.strings;
           final criteria = widget.searchProvider.criteria;
           final results = widget.searchProvider.filteredSchemes;
           final recent = widget.searchProvider.recentSearches;
@@ -78,10 +84,9 @@ class _SearchSchemesScreenState extends State<SearchSchemesScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const SaveviaHeader(
-                        title: 'Search Schemes',
-                        subtitle:
-                            'Find schemes by benefit, document, citizen group, or portal.',
+                      SaveviaHeader(
+                        title: strings.navSearch,
+                        subtitle: strings.searchHint,
                       ),
                       const SizedBox(height: AppSpacing.md),
                       TextField(
@@ -91,8 +96,7 @@ class _SearchSchemesScreenState extends State<SearchSchemesScreen> {
                         onSubmitted: widget.searchProvider.recordSearch,
                         decoration: InputDecoration(
                           prefixIcon: const Icon(Icons.search),
-                          hintText:
-                              'Search e.g. scholarship, farmer, cashless, mudra...',
+                          hintText: strings.searchHint,
                           suffixIcon: criteria.query.isNotEmpty
                               ? IconButton(
                                   tooltip: 'Clear search',
@@ -133,7 +137,7 @@ class _SearchSchemesScreenState extends State<SearchSchemesScreen> {
                                 padding:
                                     const EdgeInsets.only(right: AppSpacing.sm),
                                 child: ChoiceChip(
-                                  label: Text(channel.label),
+                                  label: Text(channel.localizedLabel(isTamil)),
                                   selected: criteria.channel == channel,
                                   onSelected: (_) =>
                                       widget.searchProvider.setChannel(channel),
@@ -146,14 +150,16 @@ class _SearchSchemesScreenState extends State<SearchSchemesScreen> {
                                   widget.searchProvider.clearFilters();
                                 },
                                 icon: const Icon(Icons.refresh, size: 16),
-                                label: const Text('Reset'),
+                                label: Text(isTamil ? 'மீட்டமை' : 'Reset'),
                               ),
                           ],
                         ),
                       ),
                       const SizedBox(height: AppSpacing.md),
                       Text(
-                        'Showing ${Formatters.pluralize(results.length, 'scheme')}',
+                        isTamil
+                            ? '${results.length} திட்டங்கள்'
+                            : 'Showing ${Formatters.pluralize(results.length, 'scheme')}',
                         style: theme.textTheme.labelMedium,
                       ),
                     ],
@@ -165,10 +171,13 @@ class _SearchSchemesScreenState extends State<SearchSchemesScreen> {
                   hasScrollBody: false,
                   child: EmptyStateView(
                     icon: Icons.search_off_outlined,
-                    title: 'No matching schemes found',
-                    message:
-                        'Try broader keywords like "Aadhaar", "housing", or reset your active filters.',
-                    actionLabel: 'Reset All Filters',
+                    title: isTamil
+                        ? 'பொருத்தமான திட்டம் இல்லை'
+                        : 'No matching schemes found',
+                    message: isTamil
+                        ? 'வேறு முக்கியச் சொற்கள் அல்லது வடிப்பான்களை மாற்றவும்.'
+                        : 'Try broader keywords like "Aadhaar", "housing", or reset your active filters.',
+                    actionLabel: isTamil ? 'மீட்டமை' : 'Reset All Filters',
                     onAction: () {
                       _applySearchTerm('');
                       widget.searchProvider.clearFilters();
@@ -197,6 +206,7 @@ class _SearchSchemesScreenState extends State<SearchSchemesScreen> {
                         completedSteps: widget.checklistProvider
                             .completedStepsForScheme(scheme),
                         personalNote: entry?.personalNote,
+                        isTamil: isTamil,
                         onTap: () {
                           if (_queryController.text.trim().isNotEmpty) {
                             widget.searchProvider
