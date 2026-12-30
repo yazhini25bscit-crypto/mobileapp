@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "com.savevia.app.savevia"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
