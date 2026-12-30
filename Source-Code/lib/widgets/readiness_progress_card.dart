@@ -1,9 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/theme/app_colors.dart';
 import '../core/theme/app_spacing.dart';
 import '../core/utils/formatters.dart';
 
-/// Displays citizen bookmark counts and document readiness progress.
+/// Displays citizen bookmark counts and document readiness progress with gradient styling.
 class ReadinessProgressCard extends StatelessWidget {
   const ReadinessProgressCard({
     super.key,
@@ -12,6 +13,7 @@ class ReadinessProgressCard extends StatelessWidget {
     required this.universalDone,
     required this.universalTotal,
     required this.onStartEligibilityTap,
+    this.isTamil = false,
   });
 
   final int bookmarkedCount;
@@ -19,6 +21,7 @@ class ReadinessProgressCard extends StatelessWidget {
   final int universalDone;
   final int universalTotal;
   final VoidCallback onStartEligibilityTap;
+  final bool isTamil;
 
   @override
   Widget build(BuildContext context) {
@@ -26,10 +29,17 @@ class ReadinessProgressCard extends StatelessWidget {
     final ratio = Formatters.completionRatio(universalDone, universalTotal);
     final pct = Formatters.completionPercentage(universalDone, universalTotal);
 
-    return Card(
-      color: theme.colorScheme.primary,
-      shape: RoundedRectangleBorder(
+    return Container(
+      decoration: BoxDecoration(
+        gradient: AppColors.cardAccentGradient,
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primary.withValues(alpha: 0.22),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+        ],
       ),
       child: Padding(
         padding: AppSpacing.cardPadding,
@@ -43,16 +53,18 @@ class ReadinessProgressCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Your Scheme Readiness',
+                        isTamil ? 'உங்கள் திட்டத் தயார்நிலை' : 'Your Scheme Readiness',
                         style: theme.textTheme.titleMedium?.copyWith(
-                          color: theme.colorScheme.onPrimary,
+                          color: Colors.white,
                         ),
                       ),
                       const SizedBox(height: AppSpacing.xs),
                       Text(
-                        '$bookmarkedCount of $totalSchemes schemes bookmarked • Docs $pct ready',
+                        isTamil
+                            ? '$bookmarkedCount/$totalSchemes சேமிக்கப்பட்டது • ஆவணம் $pct'
+                            : '$bookmarkedCount of $totalSchemes schemes bookmarked • Docs $pct ready',
                         style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onPrimary.withValues(alpha: 0.85),
+                          color: Colors.white.withValues(alpha: 0.9),
                         ),
                       ),
                     ],
@@ -61,7 +73,7 @@ class ReadinessProgressCard extends StatelessWidget {
                 FilledButton.tonalIcon(
                   onPressed: onStartEligibilityTap,
                   icon: const Icon(Icons.auto_awesome, size: 18),
-                  label: const Text('Match Me'),
+                  label: Text(isTamil ? 'தகுதி பார்' : 'Match Me'),
                 ),
               ],
             ),
@@ -71,11 +83,8 @@ class ReadinessProgressCard extends StatelessWidget {
               child: LinearProgressIndicator(
                 value: ratio,
                 minHeight: 8,
-                backgroundColor:
-                    theme.colorScheme.onPrimary.withValues(alpha: 0.2),
-                valueColor: AlwaysStoppedAnimation<Color>(
-                  theme.colorScheme.secondaryContainer,
-                ),
+                backgroundColor: Colors.white.withValues(alpha: 0.25),
+                valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
               ),
             ),
           ],

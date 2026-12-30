@@ -15,6 +15,7 @@ class SchemeCard extends StatelessWidget {
     this.bookmarkStatus,
     this.completedSteps = 0,
     this.personalNote,
+    this.isTamil = false,
   });
 
   final Scheme scheme;
@@ -24,6 +25,7 @@ class SchemeCard extends StatelessWidget {
   final BookmarkStatus? bookmarkStatus;
   final int completedSteps;
   final String? personalNote;
+  final bool isTamil;
 
   @override
   Widget build(BuildContext context) {
@@ -57,7 +59,7 @@ class SchemeCard extends StatelessWidget {
                         Icon(category.icon, size: 14, color: category.accentColor),
                         const SizedBox(width: AppSpacing.xs),
                         Text(
-                          category.label,
+                          category.localizedLabel(isTamil),
                           style: theme.textTheme.labelMedium?.copyWith(
                             color: category.accentColor,
                           ),
@@ -100,10 +102,13 @@ class SchemeCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: AppSpacing.xs),
-              Text(scheme.title, style: theme.textTheme.titleMedium),
+              Text(
+                scheme.localizedTitle(isTamil),
+                style: theme.textTheme.titleMedium,
+              ),
               const SizedBox(height: AppSpacing.xs),
               Text(
-                scheme.ministry,
+                scheme.localizedMinistry(isTamil),
                 style: theme.textTheme.bodySmall,
               ),
               const SizedBox(height: AppSpacing.sm),
@@ -111,7 +116,8 @@ class SchemeCard extends StatelessWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.all(AppSpacing.md),
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.secondaryContainer.withValues(alpha: 0.45),
+                  color:
+                      theme.colorScheme.secondaryContainer.withValues(alpha: 0.5),
                   borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
                 ),
                 child: Row(
@@ -124,7 +130,7 @@ class SchemeCard extends StatelessWidget {
                     const SizedBox(width: AppSpacing.sm),
                     Expanded(
                       child: Text(
-                        scheme.benefit.headline,
+                        scheme.benefit.localizedHeadline(isTamil),
                         style: theme.textTheme.labelLarge?.copyWith(
                           color: theme.colorScheme.onSecondaryContainer,
                         ),
@@ -135,7 +141,7 @@ class SchemeCard extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.sm),
               Text(
-                scheme.summary,
+                scheme.localizedSummary(isTamil),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.bodyMedium,
@@ -173,13 +179,16 @@ class SchemeCard extends StatelessWidget {
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
                   const SizedBox(width: AppSpacing.xs),
-                  Text(
-                    scheme.applicationChannel.label,
-                    style: theme.textTheme.bodySmall,
+                  Expanded(
+                    child: Text(
+                      scheme.applicationChannel.localizedLabel(isTamil),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall,
+                    ),
                   ),
-                  const Spacer(),
                   Text(
-                    '$completedSteps/$totalSteps steps',
+                    '$completedSteps/$totalSteps ${isTamil ? 'படிகள்' : 'steps'}',
                     style: theme.textTheme.labelMedium?.copyWith(
                       color: theme.colorScheme.primary,
                     ),
