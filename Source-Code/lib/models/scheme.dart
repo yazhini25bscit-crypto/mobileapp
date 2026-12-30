@@ -5,12 +5,15 @@ import 'scheme_example.dart';
 
 /// How a citizen submits or accesses a government scheme.
 enum ApplicationChannel {
-  online('Online Portal'),
-  offline('Local Civic Office'),
-  hybrid('Online or Service Center');
+  online('Online Portal', 'ஆன்லைன் தளம்'),
+  offline('Local Civic Office', 'நேரடி அரசு அலுவலகம்'),
+  hybrid('Online or Service Center', 'ஆன்லைன் / இ-சேவை மையம்');
 
-  const ApplicationChannel(this.label);
+  const ApplicationChannel(this.label, this.labelTa);
   final String label;
+  final String labelTa;
+
+  String localizedLabel(bool isTamil) => isTamil ? labelTa : label;
 
   static ApplicationChannel fromName(String name) {
     return ApplicationChannel.values.firstWhere(
@@ -26,11 +29,16 @@ class BenefitSummary {
     required this.headline,
     required this.benefitType,
     required this.disbursementMode,
+    this.headlineTa,
   });
 
   final String headline;
   final String benefitType;
   final String disbursementMode;
+  final String? headlineTa;
+
+  String localizedHeadline(bool isTamil) =>
+      (isTamil && headlineTa != null) ? headlineTa! : headline;
 
   Map<String, dynamic> toJson() => {
         'headline': headline,
@@ -64,6 +72,15 @@ class Scheme {
     required this.officialPortalLabel,
     required this.processingWindow,
     required this.deadlineNote,
+    this.officialUrl = 'https://www.myscheme.gov.in/',
+    this.verifiedDate = '15 Dec 2026',
+    this.titleTa,
+    this.ministryTa,
+    this.summaryTa,
+    this.minAge = 0,
+    this.maxAge = 100,
+    this.maxIncomeLakhs,
+    this.eligibleStates = const ['All India'],
     this.isFeatured = false,
     this.tags = const [],
     this.commonPitfalls = const [],
@@ -85,19 +102,43 @@ class Scheme {
   final String officialPortalLabel;
   final String processingWindow;
   final String deadlineNote;
+  final String officialUrl;
+  final String verifiedDate;
+  final String? titleTa;
+  final String? ministryTa;
+  final String? summaryTa;
+  final int minAge;
+  final int maxAge;
+  final double? maxIncomeLakhs;
+  final List<String> eligibleStates;
   final bool isFeatured;
   final List<String> tags;
   final List<String> commonPitfalls;
 
-  /// Combined text corpus used for full-text search across scheme details.
+  String localizedTitle(bool isTamil) =>
+      (isTamil && titleTa != null) ? titleTa! : title;
+
+  String localizedMinistry(bool isTamil) =>
+      (isTamil && ministryTa != null) ? ministryTa! : ministry;
+
+  String localizedSummary(bool isTamil) =>
+      (isTamil && summaryTa != null) ? summaryTa! : summary;
+
+  /// Combined text corpus used for bilingual search across scheme details.
   String get searchableText => [
         title,
+        titleTa ?? '',
         shortName,
         ministry,
+        ministryTa ?? '',
         category.label,
+        category.labelTa,
         summary,
+        summaryTa ?? '',
         benefit.headline,
+        benefit.headlineTa ?? '',
         benefit.benefitType,
+        officialPortalLabel,
         ...targetGroups,
         ...requiredDocuments,
         ...tags,
