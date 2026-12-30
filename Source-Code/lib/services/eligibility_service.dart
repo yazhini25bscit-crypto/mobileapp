@@ -2,7 +2,7 @@ import '../core/constants/scheme_categories.dart';
 import '../models/citizen_profile.dart';
 import '../models/scheme.dart';
 
-/// Matches a citizen's profile against government schemes with clear explanations.
+/// Matches a citizen's age, income, occupation, and state against government schemes.
 abstract final class EligibilityService {
   static List<EligibilityMatchResult> matchSchemes(
     List<Scheme> catalog,
@@ -14,7 +14,29 @@ abstract final class EligibilityService {
       var score = 0;
       final reasons = <String>[];
 
-      // Match citizen role against scheme target groups and category
+      // 1. Age window check
+      if (profile.age < scheme.minAge || profile.age > scheme.maxAge) {
+        continue;
+      }
+      if (scheme.minAge > 0 || scheme.maxAge < 100) {
+        score += 10;
+        reasons.add(
+          'Fits age criteria (${scheme.minAge}–${scheme.maxAge} yrs).',
+        );
+      }
+
+      // 2. State applicability check
+      final stateMatches = scheme.eligibleStates.contains('All India') ||
+          scheme.eligibleStates.any(
+            (s) => s.toLowerCase() == profile.state.toLowerCase(),
+          );
+      if (!stateMatches) continue;
+      if (!scheme.eligibleStates.contains('All India')) {
+        score += 15;
+        reasons.add('Specifically available in ${profile.state}.');
+      }
+
+      // 3. Occupation / role alignment
       switch (profile.role) {
         case CitizenRole.student:
           if (scheme.category == SchemeCategory.education ||
@@ -58,47 +80,38 @@ abstract final class EligibilityService {
           }
       }
 
-      // Match residential setting
+      // 4. Income check
+      final income = profile.effectiveIncomeLakhs;
+      if (scheme.maxIncomeLakhs != null) {
+        if (income <= scheme.maxIncomeLakhs!) {
+          score += 20;
+          reasons.add(
+            'Annual income within scheme limit (≤ ₹${scheme.maxIncomeLakhs!.toStringAsFixed(1)}L).',
+          );
+        } else {
+          // Slightly reduce score if over explicit ceiling
+          score -= 20;
+        }
+      } else if (profile.incomeTier == IncomeTier.general ||
+          profile.incomeTier == IncomeTier.middle) {
+        score += 10;
+        reasons.add('No strict BPL income ceiling required.');
+      }
+
+      // 5. Residential area
       if (profile.residenceArea == ResidenceArea.rural &&
           scheme.targetGroups.contains('Rural')) {
-        score += 15;
+        score += 10;
         reasons.add('Covers rural blocks and Gram Panchayat applicants.');
       } else if (profile.residenceArea == ResidenceArea.urban &&
           scheme.targetGroups.contains('Urban')) {
-        score += 15;
+        score += 10;
         reasons.add('Available across municipal and urban service centers.');
       } else if (profile.residenceArea == ResidenceArea.both) {
-        score += 10;
+        score += 8;
       }
 
-      // Match income tier alignment
-      if (profile.incomeTier == IncomeTier.ews) {
-        if (scheme.category == SchemeCategory.healthcare ||
-            scheme.category == SchemeCategory.housing ||
-            scheme.category == SchemeCategory.education) {
-          score += 20;
-          reasons.add('Strong fit for lower-income and EWS households.');
-        } else {
-          score += 10;
-        }
-      } else if (profile.incomeTier == IncomeTier.middle) {
-        if (scheme.category == SchemeCategory.enterprise ||
-            scheme.category == SchemeCategory.womenChild ||
-            scheme.category == SchemeCategory.seniors) {
-          score += 15;
-          reasons.add('Accessible for middle-income and self-employed families.');
-        }
-      } else {
-        score += 10;
-        if (scheme.category == SchemeCategory.seniors ||
-            scheme.category == SchemeCategory.womenChild ||
-            scheme.category == SchemeCategory.enterprise) {
-          score += 10;
-          reasons.add('No strict BPL income ceiling required.');
-        }
-      }
-
-      // Optional priority toggles
+      // 6. Optional priority toggles
       if (profile.needsSkillOrHealth &&
           (scheme.category == SchemeCategory.healthcare ||
               scheme.category == SchemeCategory.employment)) {
